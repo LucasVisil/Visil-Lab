@@ -1,0 +1,96 @@
+// Dev uses SQLite (zero setup). To move to production MySQL later:
+// 1. change provider to "mysql"
+// 2. set DATABASE_URL to a mysql:// connection string
+// 3. run `npm run prisma:migrate`
+// Field types below were chosen to be valid in both providers.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         String   @default("student") // "student" | "admin"
+  createdAt    DateTime @default(now())
+
+  progress StudentProgress[]
+
+  @@map("users")
+}
+
+model Course {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String
+  coverUrl    String?
+  objectives  String? // JSON-encoded array of learning objective strings
+  createdAt   DateTime @default(now())
+
+  modules Module[]
+
+  @@map("courses")
+}
+
+model Module {
+  id         Int    @id @default(autoincrement())
+  courseId   Int
+  title      String
+  orderIndex Int
+
+  course  Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessons Lesson[]
+
+  @@index([courseId])
+  @@map("modules")
+}
+
+model Lesson {
+  id          Int     @id @default(autoincrement())
+  moduleId    Int
+  title       String
+  textContent String // rich content stored as JSON string (blocks: text/cards/tables)
+  videoUrl    String?
+  orderIndex  Int
+
+  module    Module            @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  questions Question[]
+  progress  StudentProgress[]
+
+  @@index([moduleId])
+  @@map("lessons")
+}
+
+model Question {
+  id            Int    @id @default(autoincrement())
+  lessonId      Int
+  promptText    String
+  optionsJson   String // JSON-encoded array of option strings
+  correctOption Int // index into optionsJson array
+
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@index([lessonId])
+  @@map("questions")
+}
+
+model StudentProgress {
+  id          Int       @id @default(autoincrement())
+  userId      Int
+  lessonId    Int
+  completed   Boolean   @default(false)
+  completedAt DateTime?
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, lessonId])
+  @@map("student_progress")
+}

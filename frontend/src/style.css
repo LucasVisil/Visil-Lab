@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-brand-blue: #0a32dc;
+  --color-brand-blue-light: #3b5cff;
+  --color-brand-cyan: #14bef0;
+  --color-brand-cyan-light: #5fdbff;
+  --color-brand-silver: #a8a8a8;
+  --color-brand-silver-light: #d4d8dc;
+
+  --color-background: var(--ui-bg);
+  --color-surface: var(--ui-surface);
+  --color-surface-alt: var(--ui-surface-alt);
+  --color-border: var(--ui-border);
+  --color-text: var(--ui-text);
+  --color-text-muted: var(--ui-text-muted);
+
+  --font-sans: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+:root {
+  --ui-bg: #f4f6f8;
+  --ui-surface: #ffffff;
+  --ui-surface-alt: #eceff2;
+  --ui-border: #dde1e6;
+  --ui-text: #12151a;
+  --ui-text-muted: #5b6470;
+}
+
+.dark {
+  --ui-bg: #05070a;
+  --ui-surface: #0e1218;
+  --ui-surface-alt: #151a21;
+  --ui-border: #232a33;
+  --ui-text: #eef1f4;
+  --ui-text-muted: #98a2b0;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background-color: var(--color-background);
+  color: var(--color-text);
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand-cyan);
+  outline-offset: 2px;
+}
