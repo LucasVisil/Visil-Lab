@@ -17,6 +17,11 @@ const videoUrl = ref('')
 const videoSaving = ref(false)
 const videoSaved = ref(false)
 
+const imageLessonId = ref<number | null>(null)
+const imageUrl = ref('')
+const imageSaving = ref(false)
+const imageSaved = ref(false)
+
 const questionLessonId = ref<number | null>(null)
 const questionForm = ref({ promptText: '', options: ['', ''], correctOption: 0 })
 
@@ -36,6 +41,7 @@ onMounted(loadCourses)
 async function selectCourse(id: number) {
   selectedCourseId.value = id
   videoLessonId.value = null
+  imageLessonId.value = null
   questionLessonId.value = null
   await loadTree()
 }
@@ -81,6 +87,24 @@ async function saveVideo() {
     await loadTree()
   } finally {
     videoSaving.value = false
+  }
+}
+
+function pickLessonForImage(lessonId: number, currentUrl: string | null) {
+  imageLessonId.value = lessonId
+  imageUrl.value = currentUrl ?? ''
+  imageSaved.value = false
+}
+
+async function saveImage() {
+  if (!imageLessonId.value || !imageUrl.value.trim()) return
+  imageSaving.value = true
+  try {
+    await api.post(`/admin/lessons/${imageLessonId.value}/image`, { imageUrl: imageUrl.value })
+    imageSaved.value = true
+    await loadTree()
+  } finally {
+    imageSaving.value = false
   }
 }
 
@@ -170,9 +194,13 @@ async function deleteQuestion(id: number) {
                 <li v-for="lesson in module.lessons" :key="lesson.id" class="flex flex-wrap items-center gap-2">
                   <span class="text-text">{{ lesson.title }}</span>
                   <span v-if="lesson.videoUrl" class="text-xs text-brand-cyan">vídeo associado</span>
+                  <span v-if="lesson.imageUrl" class="text-xs text-brand-cyan">imagem associada</span>
                   <span class="text-xs">· {{ lesson.questions.length }} pergunta(s)</span>
                   <button type="button" class="text-xs text-brand-cyan hover:underline" @click="pickLessonForVideo(lesson.id, lesson.videoUrl)">
                     associar vídeo
+                  </button>
+                  <button type="button" class="text-xs text-brand-cyan hover:underline" @click="pickLessonForImage(lesson.id, lesson.imageUrl)">
+                    alterar imagem
                   </button>
                   <button type="button" class="text-xs text-brand-cyan hover:underline" @click="pickLessonForQuestion(lesson.id)">
                     add pergunta
@@ -251,6 +279,30 @@ async function deleteQuestion(id: number) {
             </button>
           </div>
           <p v-if="videoSaved" class="mt-2 text-sm text-emerald-400">Vídeo associado com sucesso.</p>
+        </section>
+
+        <!-- Image association -->
+        <section v-if="imageLessonId" class="rounded-2xl border border-border bg-surface p-5">
+          <h2 class="mb-4 font-semibold text-text">Alterar imagem da aula</h2>
+          <div class="flex flex-col gap-2 sm:flex-row">
+            <input
+              v-model="imageUrl"
+              placeholder="URL da imagem (ex.: /images/lessons/f1-m01.svg ou https://...)"
+              class="flex-1 rounded-lg border border-border bg-surface-alt px-3 py-2 text-sm text-text outline-none focus:border-brand-cyan"
+            />
+            <button
+              type="button"
+              :disabled="imageSaving"
+              class="rounded-lg bg-brand-blue px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
+              @click="saveImage"
+            >
+              {{ imageSaving ? 'Salvando...' : 'Salvar' }}
+            </button>
+          </div>
+          <div v-if="imageUrl.trim()" class="mt-3 max-w-xs overflow-hidden rounded-lg border border-border">
+            <img :src="imageUrl" alt="Pré-visualização" class="h-auto w-full object-cover" />
+          </div>
+          <p v-if="imageSaved" class="mt-2 text-sm text-emerald-400">Imagem associada com sucesso.</p>
         </section>
 
         <!-- Questions -->

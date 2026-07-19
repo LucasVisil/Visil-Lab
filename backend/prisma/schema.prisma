@@ -58,6 +58,7 @@ model Lesson {
   title       String
   textContent String // rich content stored as JSON string (blocks: text/cards/tables)
   videoUrl    String?
+  imageUrl    String?
   orderIndex  Int
 
   module    Module            @relation(fields: [moduleId], references: [id], onDelete: Cascade)

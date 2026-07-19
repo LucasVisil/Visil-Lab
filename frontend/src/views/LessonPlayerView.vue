@@ -116,6 +116,10 @@ function goNext() {
           <video :src="lesson.videoUrl" controls class="h-full w-full" />
         </div>
 
+        <div v-else-if="lesson.imageUrl" class="mb-6 overflow-hidden rounded-xl border border-border">
+          <img :src="lesson.imageUrl" :alt="lesson.title" class="h-auto w-full object-cover" />
+        </div>
+
         <TheoryBlock :blocks="blocks" />
 
         <section v-if="lesson.questions.length" class="mt-8 space-y-5 border-t border-border pt-6">

@@ -56,6 +56,7 @@ export interface LessonDetail {
   title: string
   textContent: string
   videoUrl: string | null
+  imageUrl: string | null
   completed: boolean
   prevLessonId: number | null
   nextLessonId: number | null
@@ -93,6 +94,7 @@ export interface AdminLesson {
   title: string
   textContent: string
   videoUrl: string | null
+  imageUrl: string | null
   orderIndex: number
   questions: AdminQuestion[]
 }

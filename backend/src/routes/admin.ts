@@ -18,11 +18,16 @@ interface LessonBody {
   title: string;
   textContent: string;
   videoUrl?: string;
+  imageUrl?: string;
   orderIndex: number;
 }
 
 interface VideoBody {
   videoUrl: string;
+}
+
+interface ImageBody {
+  imageUrl: string;
 }
 
 interface QuestionBody {
@@ -84,10 +89,10 @@ export default async function adminRoutes(fastify: FastifyInstance) {
 
   // Lessons
   fastify.post<{ Body: LessonBody }>("/lessons", async (req, reply) => {
-    const { moduleId, title, textContent, videoUrl, orderIndex } = req.body;
+    const { moduleId, title, textContent, videoUrl, imageUrl, orderIndex } = req.body;
     if (!title?.trim() || !moduleId) return reply.code(400).send({ error: "Dados inválidos" });
     const lesson = await fastify.prisma.lesson.create({
-      data: { moduleId, title, textContent: textContent ?? "", videoUrl, orderIndex },
+      data: { moduleId, title, textContent: textContent ?? "", videoUrl, imageUrl, orderIndex },
     });
     return reply.code(201).send(lesson);
   });
@@ -109,6 +114,16 @@ export default async function adminRoutes(fastify: FastifyInstance) {
     const lesson = await fastify.prisma.lesson.update({
       where: { id: Number(req.params.id) },
       data: { videoUrl },
+    });
+    return reply.send(lesson);
+  });
+
+  fastify.post<{ Params: { id: string }; Body: ImageBody }>("/lessons/:id/image", async (req, reply) => {
+    const { imageUrl } = req.body;
+    if (!imageUrl?.trim()) return reply.code(400).send({ error: "URL da imagem é obrigatória" });
+    const lesson = await fastify.prisma.lesson.update({
+      where: { id: Number(req.params.id) },
+      data: { imageUrl },
     });
     return reply.send(lesson);
   });

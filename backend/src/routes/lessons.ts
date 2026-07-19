@@ -113,6 +113,7 @@ export default async function lessonsRoutes(fastify: FastifyInstance) {
         title: lesson.title,
         textContent: lesson.textContent,
         videoUrl: lesson.videoUrl,
+        imageUrl: lesson.imageUrl,
         completed: completedSet.has(lessonId),
         prevLessonId: orderedIds[idx - 1] ?? null,
         nextLessonId: orderedIds[idx + 1] ?? null,
