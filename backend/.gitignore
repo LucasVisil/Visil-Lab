@@ -1,5 +1,8 @@
 node_modules
 dist
 .env
-prisma/dev.db
-prisma/dev.db-journal
+# Qualquer profundidade: o DATABASE_URL resolve relativo ao schema, o que cria
+# prisma/prisma/dev.db além do caminho esperado.
+**/*.db
+**/*.db-journal
+uploads

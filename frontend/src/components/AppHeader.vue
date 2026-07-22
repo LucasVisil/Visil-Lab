@@ -66,6 +66,7 @@ function handleLogout() {
       </button>
 
       <button
+        v-if="auth.token"
         type="button"
         aria-label="Sair"
         class="flex h-9 w-9 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-surface-alt hover:text-text"
@@ -79,6 +80,14 @@ function handleLogout() {
           />
         </svg>
       </button>
+
+      <router-link
+        v-else
+        to="/login"
+        class="rounded-lg px-3 py-1.5 text-sm font-medium text-text-muted transition-colors hover:bg-surface-alt hover:text-text"
+      >
+        Entrar
+      </router-link>
     </div>
   </header>
 </template>

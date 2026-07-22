@@ -1,22 +1,20 @@
-// Dev uses SQLite (zero setup). To move to production MySQL later:
-// 1. change provider to "mysql"
-// 2. set DATABASE_URL to a mysql:// connection string
-// 3. run `npm run prisma:migrate`
-// Field types below were chosen to be valid in both providers.
+// MySQL (Railway). String sem anotação vira VARCHAR(191) no MySQL, o que
+// truncaria o conteúdo das aulas — por isso os campos longos são anotados
+// explicitamente com @db.Text / @db.LongText.
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "mysql"
   url      = env("DATABASE_URL")
 }
 
 model User {
   id           Int      @id @default(autoincrement())
-  name         String
-  email        String   @unique
+  name         String   @db.VarChar(255)
+  email        String   @unique // VARCHAR(191): limite indexável com utf8mb4
   passwordHash String
   role         String   @default("student") // "student" | "admin"
   createdAt    DateTime @default(now())
@@ -28,10 +26,10 @@ model User {
 
 model Course {
   id          Int      @id @default(autoincrement())
-  title       String
-  description String
-  coverUrl    String?
-  objectives  String? // JSON-encoded array of learning objective strings
+  title       String   @db.VarChar(255)
+  description String   @db.Text
+  coverUrl    String?  @db.VarChar(500)
+  objectives  String?  @db.Text // JSON-encoded array of learning objective strings
   createdAt   DateTime @default(now())
 
   modules Module[]
@@ -42,7 +40,7 @@ model Course {
 model Module {
   id         Int    @id @default(autoincrement())
   courseId   Int
-  title      String
+  title      String @db.VarChar(255)
   orderIndex Int
 
   course  Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
@@ -55,10 +53,10 @@ model Module {
 model Lesson {
   id          Int     @id @default(autoincrement())
   moduleId    Int
-  title       String
-  textContent String // rich content stored as JSON string (blocks: text/cards/tables)
-  videoUrl    String?
-  imageUrl    String?
+  title       String  @db.VarChar(255)
+  textContent String  @db.LongText // rich content stored as JSON string (blocks: text/cards/tables)
+  videoUrl    String? @db.VarChar(500)
+  imageUrl    String? @db.VarChar(500)
   orderIndex  Int
 
   module    Module            @relation(fields: [moduleId], references: [id], onDelete: Cascade)
@@ -72,8 +70,8 @@ model Lesson {
 model Question {
   id            Int    @id @default(autoincrement())
   lessonId      Int
-  promptText    String
-  optionsJson   String // JSON-encoded array of option strings
+  promptText    String @db.Text
+  optionsJson   String @db.Text // JSON-encoded array of option strings
   correctOption Int // index into optionsJson array
 
   lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)

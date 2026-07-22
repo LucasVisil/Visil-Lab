@@ -23,15 +23,12 @@ const router = createRouter({
   ],
 })
 
+// Catálogo e aulas são públicos; só o painel administrativo exige conta.
 router.beforeEach((to) => {
   const auth = useAuthStore()
 
-  if (!to.meta.public && !auth.token) {
-    return { name: 'login' }
-  }
-
   if (to.meta.requiresAdmin && auth.user?.role !== 'admin') {
-    return { name: 'courses' }
+    return { name: 'login' }
   }
 
   if (to.meta.public && auth.token) {

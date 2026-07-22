@@ -3,10 +3,14 @@ import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { api } from '../lib/api'
 import AppHeader from '../components/AppHeader.vue'
+import { useAuthStore } from '../stores/auth'
+import { useProgressStore } from '../stores/progress'
 import type { CourseDetail } from '../types'
 
 const route = useRoute()
 const router = useRouter()
+const auth = useAuthStore()
+const progress = useProgressStore()
 
 const course = ref<CourseDetail | null>(null)
 const loading = ref(true)
@@ -16,7 +20,7 @@ const courseId = computed(() => Number(route.params.id))
 async function load() {
   loading.value = true
   const { data } = await api.get<CourseDetail>(`/courses/${courseId.value}`)
-  course.value = data
+  course.value = auth.token ? data : progress.applyLocalProgress(data)
   loading.value = false
 }
 

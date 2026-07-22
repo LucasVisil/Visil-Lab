@@ -17,6 +17,7 @@ declare module "@fastify/jwt" {
 declare module "fastify" {
   interface FastifyInstance {
     authenticate: (req: FastifyRequest, reply: FastifyReply) => Promise<void>;
+    optionalAuth: (req: FastifyRequest) => Promise<void>;
     requireAdmin: (req: FastifyRequest, reply: FastifyReply) => Promise<void>;
   }
 }
@@ -31,6 +32,16 @@ export default fp(async (fastify: FastifyInstance) => {
       await req.jwtVerify();
     } catch (err) {
       reply.code(401).send({ error: "Não autenticado" });
+    }
+  });
+
+  // Conteúdo dos cursos é público: se vier um token válido usamos o progresso
+  // salvo na conta, senão a requisição segue como visitante (req.user undefined).
+  fastify.decorate("optionalAuth", async (req: FastifyRequest) => {
+    try {
+      await req.jwtVerify();
+    } catch {
+      // visitante sem conta — segue sem req.user
     }
   });
 

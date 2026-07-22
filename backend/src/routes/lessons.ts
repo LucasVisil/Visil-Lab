@@ -14,7 +14,7 @@ async function getOrderedLessonIds(fastify: FastifyInstance, courseId: number) {
 }
 
 export default async function lessonsRoutes(fastify: FastifyInstance) {
-  fastify.get("/courses", { preHandler: fastify.authenticate }, async (_req, reply) => {
+  fastify.get("/courses", async (_req, reply) => {
     const courses = await fastify.prisma.course.findMany({
       orderBy: { createdAt: "asc" },
       include: { modules: { include: { lessons: true } } },
@@ -33,9 +33,10 @@ export default async function lessonsRoutes(fastify: FastifyInstance) {
 
   fastify.get<{ Params: { id: string } }>(
     "/courses/:id",
-    { preHandler: fastify.authenticate },
+    { preHandler: fastify.optionalAuth },
     async (req, reply) => {
       const courseId = Number(req.params.id);
+      const userId = req.user?.id ?? null;
       const course = await fastify.prisma.course.findUnique({
         where: { id: courseId },
         include: { modules: { orderBy: { orderIndex: "asc" }, include: { lessons: { orderBy: { orderIndex: "asc" } } } } },
@@ -43,15 +44,21 @@ export default async function lessonsRoutes(fastify: FastifyInstance) {
       if (!course) return reply.code(404).send({ error: "Curso não encontrado" });
 
       const orderedIds = await getOrderedLessonIds(fastify, courseId);
-      const completedRows = await fastify.prisma.studentProgress.findMany({
-        where: { userId: req.user.id, lessonId: { in: orderedIds }, completed: true },
-      });
+      const completedRows = userId
+        ? await fastify.prisma.studentProgress.findMany({
+            where: { userId, lessonId: { in: orderedIds }, completed: true },
+          })
+        : [];
       const completedSet = new Set(completedRows.map((r) => r.lessonId));
 
+      // Visitante sem conta: devolvemos tudo destravado e o desbloqueio
+      // sequencial é reaplicado no navegador a partir do progresso local.
       let unlockedReached = false;
       const statusMap = new Map<number, "completed" | "unlocked" | "locked">();
       for (const id of orderedIds) {
-        if (completedSet.has(id)) {
+        if (!userId) {
+          statusMap.set(id, "unlocked");
+        } else if (completedSet.has(id)) {
           statusMap.set(id, "completed");
         } else if (!unlockedReached) {
           statusMap.set(id, "unlocked");
@@ -87,9 +94,10 @@ export default async function lessonsRoutes(fastify: FastifyInstance) {
 
   fastify.get<{ Params: { id: string } }>(
     "/lessons/:id",
-    { preHandler: fastify.authenticate },
+    { preHandler: fastify.optionalAuth },
     async (req, reply) => {
       const lessonId = Number(req.params.id);
+      const userId = req.user?.id ?? null;
       const lesson = await fastify.prisma.lesson.findUnique({
         where: { id: lessonId },
         include: { module: true, questions: true },
@@ -97,12 +105,15 @@ export default async function lessonsRoutes(fastify: FastifyInstance) {
       if (!lesson) return reply.code(404).send({ error: "Aula não encontrada" });
 
       const orderedIds = await getOrderedLessonIds(fastify, lesson.module.courseId);
-      const completedRows = await fastify.prisma.studentProgress.findMany({
-        where: { userId: req.user.id, lessonId: { in: orderedIds }, completed: true },
-      });
+      const completedRows = userId
+        ? await fastify.prisma.studentProgress.findMany({
+            where: { userId, lessonId: { in: orderedIds }, completed: true },
+          })
+        : [];
       const completedSet = new Set(completedRows.map((r) => r.lessonId));
       const idx = orderedIds.indexOf(lessonId);
-      const isUnlocked = idx === 0 || completedSet.has(orderedIds[idx - 1] ?? -1) || completedSet.has(lessonId);
+      const isUnlocked =
+        !userId || idx === 0 || completedSet.has(orderedIds[idx - 1] ?? -1) || completedSet.has(lessonId);
 
       if (!isUnlocked) {
         return reply.code(403).send({ error: "Esta aula ainda está bloqueada" });
@@ -128,9 +139,10 @@ export default async function lessonsRoutes(fastify: FastifyInstance) {
 
   fastify.post<{ Params: { id: string }; Body: AnswerBody }>(
     "/lessons/:id/complete",
-    { preHandler: fastify.authenticate },
+    { preHandler: fastify.optionalAuth },
     async (req, reply) => {
       const lessonId = Number(req.params.id);
+      const userId = req.user?.id ?? null;
       const lesson = await fastify.prisma.lesson.findUnique({
         where: { id: lessonId },
         include: { questions: true },
@@ -148,11 +160,15 @@ export default async function lessonsRoutes(fastify: FastifyInstance) {
         return reply.code(200).send({ completed: false, results });
       }
 
-      await fastify.prisma.studentProgress.upsert({
-        where: { userId_lessonId: { userId: req.user.id, lessonId } },
-        create: { userId: req.user.id, lessonId, completed: true, completedAt: new Date() },
-        update: { completed: true, completedAt: new Date() },
-      });
+      // Sem conta o acerto é devolvido normalmente, mas quem guarda a
+      // conclusão é o navegador do visitante (localStorage).
+      if (userId) {
+        await fastify.prisma.studentProgress.upsert({
+          where: { userId_lessonId: { userId, lessonId } },
+          create: { userId, lessonId, completed: true, completedAt: new Date() },
+          update: { completed: true, completedAt: new Date() },
+        });
+      }
 
       return reply.send({ completed: true, results });
     }

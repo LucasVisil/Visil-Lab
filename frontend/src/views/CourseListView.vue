@@ -2,8 +2,10 @@
 import { onMounted, ref } from 'vue'
 import { api } from '../lib/api'
 import AppHeader from '../components/AppHeader.vue'
+import { useAuthStore } from '../stores/auth'
 import type { CourseSummary } from '../types'
 
+const auth = useAuthStore()
 const courses = ref<CourseSummary[]>([])
 const loading = ref(true)
 
@@ -19,7 +21,9 @@ onMounted(async () => {
     <AppHeader />
 
     <main class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
-      <h1 class="mb-6 text-xl font-semibold text-text sm:text-2xl">Meus cursos</h1>
+      <h1 class="mb-6 text-xl font-semibold text-text sm:text-2xl">
+        {{ auth.token ? 'Meus cursos' : 'Cursos disponíveis' }}
+      </h1>
 
       <p v-if="loading" class="text-text-muted">Carregando...</p>
       <p v-else-if="courses.length === 0" class="text-text-muted">Nenhum curso disponível ainda.</p>

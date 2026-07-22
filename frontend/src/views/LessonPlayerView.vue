@@ -5,10 +5,15 @@ import { api } from '../lib/api'
 import AppHeader from '../components/AppHeader.vue'
 import NavigationDrawer from '../components/NavigationDrawer.vue'
 import TheoryBlock from '../components/TheoryBlock.vue'
+import { resolveVideoSource } from '../lib/video'
+import { useAuthStore } from '../stores/auth'
+import { useProgressStore } from '../stores/progress'
 import type { AnswerResult, CourseDetail, LessonDetail, TheoryBlock as TheoryBlockT } from '../types'
 
 const route = useRoute()
 const router = useRouter()
+const auth = useAuthStore()
+const progress = useProgressStore()
 
 const courseId = computed(() => Number(route.params.courseId))
 const lessonId = computed(() => Number(route.params.lessonId))
@@ -30,6 +35,8 @@ const blocks = computed<TheoryBlockT[]>(() => {
   }
 })
 
+const video = computed(() => resolveVideoSource(lesson.value?.videoUrl))
+
 const isCompleted = computed(() => lesson.value?.completed || results.value?.every((r) => r.correct))
 const canSubmit = computed(() => {
   if (!lesson.value) return false
@@ -38,7 +45,7 @@ const canSubmit = computed(() => {
 
 async function loadCourse() {
   const { data } = await api.get<CourseDetail>(`/courses/${courseId.value}`)
-  course.value = data
+  course.value = auth.token ? data : progress.applyLocalProgress(data)
 }
 
 async function loadLesson() {
@@ -47,7 +54,7 @@ async function loadLesson() {
   results.value = null
   try {
     const { data } = await api.get<LessonDetail>(`/lessons/${lessonId.value}`)
-    lesson.value = data
+    lesson.value = auth.token ? data : { ...data, completed: progress.isCompleted(data.id) }
   } finally {
     loading.value = false
   }
@@ -81,6 +88,7 @@ async function handleSubmit() {
     results.value = data.results
     if (data.completed) {
       lesson.value.completed = true
+      if (!auth.token) progress.markCompleted(lesson.value.id)
       await loadCourse()
     }
   } finally {
@@ -112,8 +120,18 @@ function goNext() {
       <template v-else-if="lesson">
         <h1 class="mb-5 text-xl font-semibold text-text sm:text-2xl">{{ lesson.title }}</h1>
 
-        <div v-if="lesson.videoUrl" class="mb-6 aspect-video overflow-hidden rounded-xl bg-black">
-          <video :src="lesson.videoUrl" controls class="h-full w-full" />
+        <div v-if="video" class="mb-6 aspect-video overflow-hidden rounded-xl bg-black">
+          <iframe
+            v-if="video.kind === 'youtube'"
+            :src="video.src"
+            :title="lesson.title"
+            class="h-full w-full border-0"
+            loading="lazy"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen
+          />
+          <video v-else :src="video.src" controls class="h-full w-full" />
         </div>
 
         <div v-else-if="lesson.imageUrl" class="mb-6 overflow-hidden rounded-xl border border-border">

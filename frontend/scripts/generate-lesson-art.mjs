@@ -99,6 +99,24 @@ const icons = {
     <path d="M84 92l24-34M132 82l24-34M180 72l24-34" ${SC}/><path d="M108 136l44 26-44 26z" fill="${CYAN_LIGHT}" stroke="none"/>`,
   checklist: `<rect x="48" y="36" width="164" height="188" rx="14" ${S}/><path d="M76 92l14 14 26-28M76 152l14 14 26-28" ${SC}/>
     <path d="M136 100h48M136 160h48" ${S}/>`,
+  keyboard: `<rect x="20" y="70" width="220" height="130" rx="16" ${S}/>
+    <path d="M52 106h20M92 106h20M132 106h20M172 106h36M52 142h20M92 142h20M132 142h20M172 142h36" ${SC}/>
+    <path d="M84 178h92" ${S}/>`,
+  toc: `<rect x="40" y="30" width="180" height="200" rx="14" ${S}/>
+    <path d="M72 78h76M72 116h76M72 154h76M72 192h48" ${SC}/>
+    <path d="M176 78h16M176 116h16M176 154h16" ${S}/>`,
+  logic: `<circle cx="60" cy="130" r="22" ${S}/><circle cx="200" cy="72" r="22" ${SC}/><circle cx="200" cy="188" r="22" ${SC}/>
+    <path d="M82 130h34M116 130V88a16 16 0 0116-16h46M116 130v42a16 16 0 0016 16h46" ${S}/>`,
+  lookup: `<rect x="36" y="44" width="188" height="172" rx="14" ${S}/><path d="M36 92h188M112 44v172" ${SC}/>
+    <circle cx="168" cy="150" r="30" ${S}/><path d="M190 172l26 26" ${S}/>`,
+  motion: `<circle cx="66" cy="130" r="36" ${S}/><rect x="158" y="94" width="72" height="72" rx="12" ${SC}/>
+    <path d="M110 130h34M132 116l14 14-14 14" ${S}/>`,
+  teams: `<circle cx="94" cy="82" r="30" ${S}/><path d="M40 190c0-32 24-54 54-54s54 22 54 54" ${S}/>
+    <circle cx="186" cy="100" r="24" ${SC}/><path d="M148 186c4-26 22-42 44-42s40 16 44 42" ${SC}/>`,
+  dashboard: `<rect x="34" y="44" width="192" height="172" rx="14" ${S}/><path d="M34 88h192" ${S}/>
+    <path d="M70 186V132M110 186V108M150 186V148M190 186V96" ${SC}/>`,
+  briefcase: `<rect x="34" y="80" width="192" height="140" rx="16" ${S}/><path d="M100 80V58a14 14 0 0114-14h32a14 14 0 0114 14v22" ${S}/>
+    <path d="M34 138h192" ${SC}/><rect x="112" y="122" width="36" height="32" rx="8" fill="#0b1226" stroke="${CYAN_LIGHT}" stroke-width="7"/>`,
 }
 
 const artworks = [
@@ -130,10 +148,25 @@ const artworks = [
   ['lessons/f3-m05.svg', 'Criador de Conteúdo', 'Redes sociais e roteiros com IA', icons.social],
   ['lessons/f3-m06.svg', 'Mão na Massa', 'Gravação, edição e postagem', icons.clapper],
   ['lessons/f3-m07.svg', 'O Checklist do Mestre', 'Projeto final integrador', icons.checklist],
+  // Informática para Escritório
+  ['lessons/esc-m01.svg', 'Escritório Digital', 'Hardware, software, pastas e extensões', icons.folders],
+  ['lessons/esc-m02.svg', 'Atalhos de Ouro', 'O teclado como ferramenta de produtividade', icons.keyboard],
+  ['lessons/esc-m03.svg', 'Word I — Fundamentos', 'Formatação profissional e ofícios', icons.document],
+  ['lessons/esc-m04.svg', 'Word II — Documentos Longos', 'Seções, sumário automático e tabelas', icons.toc],
+  ['lessons/esc-m05.svg', 'Excel I — O Poder das Células', 'Tipos de dados, fórmulas e AutoSoma', icons.spreadsheet],
+  ['lessons/esc-m06.svg', 'Excel II — Lógica e Análise', 'MÉDIA, MÁX, Função SE e filtros', icons.logic],
+  ['lessons/esc-m07.svg', 'Excel III — Dados Avançados', 'PROCV, validação e tabelas dinâmicas', icons.lookup],
+  ['lessons/esc-m08.svg', 'PowerPoint I — Design', 'Layouts, SmartArt e padronização', icons.slides],
+  ['lessons/esc-m09.svg', 'PowerPoint II — Storytelling', 'Morph, animações e hiperlinks', icons.motion],
+  ['lessons/esc-m10.svg', 'Outlook e Gestão de Tempo', 'Assinaturas, regras e calendário', icons.email],
+  ['lessons/esc-m11.svg', 'Teams e Trabalho Híbrido', 'Canais, OneDrive e coautoria', icons.teams],
+  ['lessons/esc-m12.svg', 'Power BI — Análise de Dados', 'Dashboards e gráficos interativos', icons.dashboard],
+  ['lessons/esc-m13.svg', 'Projeto Final Integrador', 'Kit de Onboarding da empresa', icons.briefcase],
   // Capas
   ['covers/fase1.svg', 'Fase 1 — Iniciando na Informática', 'Do zero ao primeiro projeto completo', icons.cpu],
   ['covers/fase2.svg', 'Fase 2 — Informática Intermediária', 'Gestão, dados, web e vídeo', icons.spreadsheet],
   ['covers/fase3.svg', 'Fase 3 — Informática Avançada', 'Manutenção, carreira e conteúdo', icons.maintenance],
+  ['covers/escritorio.svg', 'Informática para Escritório', 'Word, Excel, PowerPoint, Outlook, Teams e Power BI', icons.briefcase],
 ]
 
 for (const [file, label, sub, icon] of artworks) {
