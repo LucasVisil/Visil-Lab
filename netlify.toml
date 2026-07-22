@@ -1,0 +1,29 @@
+[build]
+  # O frontend não está na raiz do repositório; com base definida, os caminhos
+  # de command e publish passam a ser relativos a ela.
+  base = "frontend"
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  # Vite 8 exige Node 20.19+; fixamos a versão para o build não depender
+  # do padrão do provedor.
+  NODE_VERSION = "22"
+
+# A API é servida pelo mesmo domínio via proxy. Isso mantém o baseURL '/api'
+# do frontend funcionando sem alteração e elimina CORS, já que a requisição
+# sai do servidor do Netlify e não do navegador.
+# Cobre também /api/uploads/*, que é onde ficam as imagens enviadas no painel.
+[[redirects]]
+  from = "/api/*"
+  to = "https://visil-lab-production.up.railway.app/api/:splat"
+  status = 200
+  force = true
+
+# Fallback de SPA: sem isto, recarregar em /curso/8 ou /admin devolve 404,
+# porque o Netlify procuraria um arquivo nesse caminho. Precisa vir depois
+# da regra de /api, senão engoliria as chamadas da API.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
