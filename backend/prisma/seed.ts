@@ -4006,17 +4006,52 @@ function guardRemoteDatabase() {
   }
 }
 
+// Senha que já esteve no código e, portanto, está no histórico público do Git.
+const LEAKED_PASSWORD = "visil2026";
+
+/**
+ * A senha do admin nunca deve voltar para o código-fonte: qualquer valor
+ * commitado fica no histórico do Git para sempre, mesmo que trocado depois.
+ */
+function requireAdminPassword(): string {
+  const password = process.env.ADMIN_PASSWORD;
+
+  if (!password) {
+    throw new Error(
+      "ADMIN_PASSWORD não definida.\n" +
+        "Defina-a no .env (local) ou nas variáveis do Railway (produção).\n" +
+        'Para gerar uma: node -e "console.log(require(\'crypto\').randomBytes(12).toString(\'base64url\'))"',
+    );
+  }
+
+  if (password === LEAKED_PASSWORD) {
+    throw new Error(
+      "Esta senha está no histórico público do Git e deve ser considerada comprometida. Escolha outra.",
+    );
+  }
+
+  if (password.length < 10) {
+    throw new Error("ADMIN_PASSWORD muito curta: use ao menos 10 caracteres.");
+  }
+
+  return password;
+}
+
 async function main() {
   guardRemoteDatabase();
 
-  const adminEmail = "consultoriadolucas@gmail.com";
-  const adminPasswordHash = await bcrypt.hash("visil2026", 10);
+  const adminEmail = process.env.ADMIN_EMAIL ?? "consultoriadolucas@gmail.com";
+  const adminName = process.env.ADMIN_NAME ?? "Lucas Vinícius da Silva";
+  const adminPassword = requireAdminPassword();
+  const adminPasswordHash = await bcrypt.hash(adminPassword, 10);
 
+  // update também redefine a senha: rodar o seed com ADMIN_PASSWORD nova
+  // é a forma de rotacionar o acesso do administrador.
   await prisma.user.upsert({
     where: { email: adminEmail },
-    update: {},
+    update: { passwordHash: adminPasswordHash, role: "admin" },
     create: {
-      name: "Lucas Vinícius da Silva",
+      name: adminName,
       email: adminEmail,
       passwordHash: adminPasswordHash,
       role: "admin",
@@ -4031,7 +4066,7 @@ async function main() {
   await seedCourse(fase3);
   await seedCourse(escritorio);
 
-  console.log("Seed concluído. Admin:", adminEmail, "/ senha: visil2026");
+  console.log("Seed concluído. Admin:", adminEmail, "(senha: a definida em ADMIN_PASSWORD)");
 }
 
 main()
