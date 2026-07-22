@@ -1,0 +1,13 @@
+{
+  "name": "visil-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Raiz do repositório. Existe para que provedores que constroem a partir da raiz (Railway/Railpack) detectem Node e deleguem para backend/, já que o Root Directory do painel não estava sendo aplicado. O frontend continua sendo construído pelo Netlify com base directory próprio.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "npm --prefix backend ci && npm --prefix backend run build",
+    "start": "npm --prefix backend run start"
+  }
+}
